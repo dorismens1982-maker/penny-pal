@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Layout } from '@/components/Layout';
 import { motion } from 'framer-motion';
-import { AlertTriangle, ArrowDownLeft, ArrowLeft, ChevronDown, ChevronLeft, ChevronRight, Copy, PiggyBank, Pencil, Plus, Trash2, Wallet } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, ChevronDown, ChevronLeft, ChevronRight, Copy, PiggyBank, Pencil, Plus, Trash2 } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -519,46 +519,30 @@ const Budget = () => {
 
         {loading && <p className="text-sm text-muted-foreground px-1">Loading your budget...</p>}
 
-        {/* Summary stats: only when a budget is saved */}
+        {/* Bold brand hero: left to spend, with the key numbers as chips */}
         {hasBudget && screen === 'overview' && (
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4">
-            <Card className="shadow-sm">
-              <CardContent className="p-3 md:p-4 flex items-center gap-3">
-                <div className="w-8 h-8 md:w-10 md:h-10 rounded-full grid place-items-center bg-muted shrink-0">
-                  <PiggyBank className="w-4 h-4 md:w-5 md:h-5" />
-                </div>
-                <div className="overflow-hidden">
-                  <p className="text-[10px] md:text-xs uppercase tracking-wide text-muted-foreground">Budgeted</p>
-                  <p className="text-sm md:text-xl font-merriweather font-bold truncate">{formatMoney(totalLimit)}</p>
-                </div>
-              </CardContent>
-            </Card>
-            <Card className="shadow-sm">
-              <CardContent className="p-3 md:p-4 flex items-center gap-3">
-                <div className="w-8 h-8 md:w-10 md:h-10 rounded-full grid place-items-center bg-expense/10 text-expense shrink-0">
-                  <ArrowDownLeft className="w-4 h-4 md:w-5 md:h-5" />
-                </div>
-                <div className="overflow-hidden">
-                  <p className="text-[10px] md:text-xs uppercase tracking-wide text-muted-foreground">Spent</p>
-                  <p className="text-sm md:text-xl font-merriweather font-bold text-expense truncate">{formatMoney(totalSpent)}</p>
-                </div>
-              </CardContent>
-            </Card>
-            <Card className="shadow-sm col-span-2 md:col-span-1">
-              <CardContent className="p-3 md:p-4 flex items-center gap-3">
-                <div className="w-8 h-8 md:w-10 md:h-10 rounded-full grid place-items-center bg-income/10 text-income shrink-0">
-                  <Wallet className="w-4 h-4 md:w-5 md:h-5" />
-                </div>
-                <div className="overflow-hidden">
-                  <p className="text-[10px] md:text-xs uppercase tracking-wide text-muted-foreground">
-                    {left >= 0 ? 'Left to spend' : 'Over budget'}
-                  </p>
-                  <p className={`text-sm md:text-xl font-merriweather font-bold truncate ${left >= 0 ? 'text-income' : 'text-expense'}`}>
-                    {formatMoney(Math.abs(left))}
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
+          <div className="rounded-3xl bg-gradient-to-br from-primary to-accent p-5 text-foreground shadow-md">
+            <p className="text-[11px] font-bold uppercase tracking-wide opacity-80">
+              {isCurrent ? `${daysLeft} days left in ${monthLabel.split(' ')[0]}` : monthLabel}
+            </p>
+            <p className="mt-1 font-merriweather text-3xl font-black">
+              {left >= 0 ? formatMoney(left) : `Over by ${formatMoney(Math.abs(left))}`}
+            </p>
+            <p className="text-xs opacity-80">{left >= 0 ? 'left to spend' : 'over budget'}</p>
+            <div className="mt-4 grid grid-cols-3 gap-2">
+              <div className="rounded-2xl bg-white/55 p-2.5">
+                <p className="text-[10px] font-semibold opacity-80">Budgeted</p>
+                <p className="font-merriweather text-sm font-black truncate">{formatMoney(totalLimit)}</p>
+              </div>
+              <div className="rounded-2xl bg-white/55 p-2.5">
+                <p className="text-[10px] font-semibold opacity-80">Spent</p>
+                <p className="font-merriweather text-sm font-black truncate">{formatMoney(totalSpent)}</p>
+              </div>
+              <div className="rounded-2xl bg-white/55 p-2.5">
+                <p className="text-[10px] font-semibold opacity-80">Over</p>
+                <p className="font-merriweather text-sm font-black">{overCategories.length} of {savedCategories.length}</p>
+              </div>
+            </div>
           </div>
         )}
 
@@ -624,7 +608,7 @@ const Budget = () => {
                   const open = expandedId === c.id;
                   const list = open ? transactionsFor(c.category) : [];
                   return (
-                    <div key={c.id} className="rounded-xl border border-border/60">
+                    <div key={c.id} className="rounded-2xl bg-card shadow-sm">
                       <button
                         type="button"
                         onClick={() => setExpandedId(open ? null : c.id)}
