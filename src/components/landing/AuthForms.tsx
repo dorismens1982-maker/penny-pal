@@ -8,6 +8,7 @@ import { GoogleLogin, CredentialResponse } from '@react-oauth/google';
 import { useToast } from '@/hooks/use-toast';
 import PrivacyPolicyModal from '@/components/PrivacyPolicyModal';
 import { CURRENCIES, DEFAULT_CURRENCY } from '@/utils/currencyConfig';
+import { SignUpWizard } from '@/components/landing/SignUpWizard';
 
 type ViewState = 'welcome' | 'signup' | 'signin';
 
@@ -26,7 +27,8 @@ export const AuthForms = ({ onSuccess, defaultView = 'welcome' }: AuthFormsProps
         email: '',
         password: '',
         confirmPassword: '',
-        currency: DEFAULT_CURRENCY
+        currency: DEFAULT_CURRENCY,
+        startingBudget: 'student'
     });
     const [showPrivacyModal, setShowPrivacyModal] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
@@ -66,7 +68,7 @@ export const AuthForms = ({ onSuccess, defaultView = 'welcome' }: AuthFormsProps
             return;
         }
         setLoading(true);
-        const { error } = await signUp(formData.email, formData.password, formData.preferredName, formData.currency);
+        const { error } = await signUp(formData.email, formData.password, formData.preferredName, formData.currency, formData.startingBudget);
         if (error) {
             toast({
                 variant: "destructive",
@@ -180,23 +182,14 @@ export const AuthForms = ({ onSuccess, defaultView = 'welcome' }: AuthFormsProps
     );
 
     const renderSignUpView = () => (
-        <div className="w-full animate-fade-in">
-            <div className="mb-6 flex items-center">
-                <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setCurrentView('welcome')}
-                    className="mr-2"
-                >
-                    <ArrowLeft className="h-4 w-4" />
-                </Button>
-                <div>
-                    <h2 className="text-xl font-bold">Create Account</h2>
-                    <p className="text-xs text-muted-foreground">Start tracking today</p>
-                </div>
-            </div>
-
-            <div className="w-full flex justify-center mb-6">
+        <SignUpWizard
+            formData={formData}
+            setFormData={setFormData}
+            loading={loading}
+            onSubmit={handleSignUp}
+            onBack={() => setCurrentView('welcome')}
+            onSignIn={() => setCurrentView('signin')}
+            googleButton={
                 <GoogleLogin
                     onSuccess={handleGoogleSuccess}
                     onError={handleGoogleError}
@@ -204,103 +197,8 @@ export const AuthForms = ({ onSuccess, defaultView = 'welcome' }: AuthFormsProps
                     width="350"
                     text="signup_with"
                 />
-            </div>
-
-            <div className="relative my-6">
-                <div className="absolute inset-0 flex items-center">
-                    <span className="w-full border-t border-border" />
-                </div>
-                <div className="relative flex justify-center text-xs uppercase">
-                    <span className="bg-card px-2 text-muted-foreground">Or continue with email</span>
-                </div>
-            </div>
-
-            <form onSubmit={handleSignUp} className="space-y-4">
-                <Input
-                    name="preferredName"
-                    placeholder="Preferred Name"
-                    value={formData.preferredName}
-                    onChange={handleInputChange}
-                    className="h-11"
-                />
-                <Input
-                    name="email"
-                    type="email"
-                    placeholder="Email"
-                    value={formData.email}
-                    onChange={handleInputChange}
-                    required
-                    className="h-11"
-                />
-                <div className="relative">
-                    <Input
-                        name="password"
-                        type={showPassword ? "text" : "password"}
-                        placeholder="Password"
-                        value={formData.password}
-                        onChange={handleInputChange}
-                        required
-                        className="h-11 pr-10"
-                    />
-                    <button
-                        type="button"
-                        onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 focus:outline-none"
-                    >
-                        {showPassword ? (
-                            <EyeOff className="h-4 w-4" />
-                        ) : (
-                            <Eye className="h-4 w-4" />
-                        )}
-                    </button>
-                </div>
-                <div className="relative">
-                    <Input
-                        name="confirmPassword"
-                        type={showConfirmPassword ? "text" : "password"}
-                        placeholder="Confirm Password"
-                        value={formData.confirmPassword}
-                        onChange={handleInputChange}
-                        required
-                        className="h-11 pr-10"
-                    />
-                    <button
-                        type="button"
-                        onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 focus:outline-none"
-                    >
-                        {showConfirmPassword ? (
-                            <EyeOff className="h-4 w-4" />
-                        ) : (
-                            <Eye className="h-4 w-4" />
-                        )}
-                    </button>
-                </div>
-                <div>
-                    <label className="block text-sm font-medium text-foreground mb-2">Preferred Currency</label>
-                    <select
-                        name="currency"
-                        value={formData.currency}
-                        onChange={handleInputChange}
-                        className="w-full h-11 px-3 rounded-md border border-input bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
-                    >
-                        {CURRENCIES.map((curr) => (
-                            <option key={curr.code} value={curr.code}>
-                                {curr.symbol} {curr.name} ({curr.code})
-                            </option>
-                        ))}
-                    </select>
-                </div>
-                <Button type="submit" size="lg" className="w-full h-12" disabled={loading}>
-                    {loading ? "Creating..." : "Sign Up"}
-                </Button>
-            </form>
-            <div className="mt-4 text-center">
-                <button onClick={() => setCurrentView('signin')} className="text-sm text-primary hover:underline">
-                    Already have an account? Sign in
-                </button>
-            </div>
-        </div>
+            }
+        />
     );
 
     const renderSignInView = () => (
