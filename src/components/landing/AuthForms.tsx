@@ -27,7 +27,8 @@ export const AuthForms = ({ onSuccess, defaultView = 'welcome' }: AuthFormsProps
         email: '',
         password: '',
         confirmPassword: '',
-        currency: DEFAULT_CURRENCY
+        currency: DEFAULT_CURRENCY,
+        startingBudget: 'student'
     });
     const [showPrivacyModal, setShowPrivacyModal] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
@@ -67,7 +68,7 @@ export const AuthForms = ({ onSuccess, defaultView = 'welcome' }: AuthFormsProps
             return;
         }
         setLoading(true);
-        const { error } = await signUp(formData.email, formData.password, formData.preferredName, formData.currency);
+        const { error } = await signUp(formData.email, formData.password, formData.preferredName, formData.currency, formData.startingBudget);
         if (error) {
             toast({
                 variant: "destructive",

@@ -21,6 +21,7 @@ interface AuthContextType {
     password: string,
     preferredName?: string,
     currency?: string,
+    startingBudget?: string,
   ) => Promise<{ error: any }>;
   signIn: (
     email: string,
@@ -166,7 +167,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return () => subscription.unsubscribe();
   }, []);
 
-  const signUp = async (email: string, password: string, preferredName?: string, currency?: string) => {
+  const signUp = async (email: string, password: string, preferredName?: string, currency?: string, startingBudget?: string) => {
     // ✅ Enforce password strength before calling Supabase
     const passwordError = validatePassword(password);
     if (passwordError) return { error: { message: passwordError } };
@@ -183,6 +184,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         data: {
           preferred_name: preferredName ?? null,
           currency: currency ?? 'GHS',
+          starting_budget: startingBudget ?? null,
         },
       }
     });

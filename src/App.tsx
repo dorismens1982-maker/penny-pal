@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import { AuthProvider } from '@/contexts/AuthContext';
 import { ThemeProvider } from '@/contexts/ThemeContext';
 import { TransactionsProvider } from '@/contexts/TransactionsContext';
+import { StarterBudgetSetup } from '@/components/StarterBudgetSetup';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { GoogleOAuthProvider } from '@react-oauth/google';
 import { Toaster } from '@/components/ui/toaster';
@@ -55,6 +56,7 @@ function App() {
         <AuthProvider>
           <ThemeProvider>
             <TransactionsProvider>
+              <StarterBudgetSetup />
               <Router>
                 <InstallPWA />
                 <PWAReloadPrompt />

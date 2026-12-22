@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ArrowLeft, Check, Eye, EyeOff } from 'lucide-react';
 import { CURRENCIES, CurrencyCode } from '@/utils/currencyConfig';
+import { BUDGET_TEMPLATES } from '@/utils/budgetTemplates';
 
 type FormData = {
     preferredName: string;
@@ -10,6 +11,7 @@ type FormData = {
     password: string;
     confirmPassword: string;
     currency: CurrencyCode;
+    startingBudget: string;
 };
 
 interface SignUpWizardProps {
@@ -22,7 +24,7 @@ interface SignUpWizardProps {
     googleButton: React.ReactNode;
 }
 
-const STEP_COUNT = 3;
+const STEP_COUNT = 4;
 
 const isEmail = (value: string) => /^\S+@\S+\.\S+$/.test(value);
 
@@ -217,6 +219,47 @@ export const SignUpWizard = ({
                                             {curr.symbol} {curr.code}
                                         </span>
                                         <span className="block text-xs text-muted-foreground">{curr.name}</span>
+                                    </button>
+                                );
+                            })}
+                        </div>
+                        <Button type="submit" size="lg" className="w-full h-12">
+                            Continue
+                        </Button>
+                    </div>
+                )}
+
+                {/* Step 4: starting budget */}
+                {step === 3 && (
+                    <div className="space-y-4">
+                        <div>
+                            <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-2">
+                                Step 4 of {STEP_COUNT}
+                            </p>
+                            <h2 className="text-2xl font-bold font-merriweather">Where do you want to start?</h2>
+                            <p className="text-sm text-muted-foreground mt-2">
+                                Pick a starting budget. You can change every category later.
+                            </p>
+                        </div>
+                        <div className="grid grid-cols-1 gap-3" role="radiogroup" aria-label="Starting budget">
+                            {BUDGET_TEMPLATES.map(t => {
+                                const selected = formData.startingBudget === t.id;
+                                return (
+                                    <button
+                                        key={t.id}
+                                        type="button"
+                                        role="radio"
+                                        aria-checked={selected}
+                                        onClick={() => update('startingBudget', t.id)}
+                                        className={`relative text-left rounded-2xl border p-4 transition-all ${
+                                            selected
+                                                ? 'border-primary bg-primary/10 ring-2 ring-primary/30'
+                                                : 'border-border bg-background hover:border-primary/50'
+                                        }`}
+                                    >
+                                        {selected && <Check className="absolute top-3 right-3 h-4 w-4 text-primary" />}
+                                        <span className="block font-semibold">{t.label}</span>
+                                        <span className="block text-xs text-muted-foreground">{t.description}</span>
                                     </button>
                                 );
                             })}
