@@ -2,7 +2,8 @@ import { useEffect, useRef } from 'react';
 import { driver } from 'driver.js';
 import 'driver.js/dist/driver.css';
 
-const TOUR_STORAGE_KEY = 'penny_pal_tour_completed';
+export const TOUR_STORAGE_KEY = 'penny_pal_tour_completed';
+export const TOUR_COMPLETED_EVENT = 'penny_pal_tour_completed';
 
 interface UseTourProps {
     setTab?: (tab: string) => void;
@@ -76,6 +77,7 @@ export const useTour = ({ setTab }: UseTourProps = {}) => {
             onDestroyed: () => {
                 if (setTab) setTab('overview'); // Return to overview on finish
                 localStorage.setItem(TOUR_STORAGE_KEY, 'true');
+                window.dispatchEvent(new Event(TOUR_COMPLETED_EVENT));
             }
         });
     }, [setTab]);
