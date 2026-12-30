@@ -2,16 +2,30 @@ import { useState, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useMonthlySummaries } from './useMonthlySummaries';
 import { useCategoryAnalytics } from './useCategoryAnalytics';
+import { TOUR_COMPLETED_EVENT, TOUR_STORAGE_KEY } from './useTour';
 
 export const useMonthlyRecap = () => {
     const { user } = useAuth();
     const { getLastMonthSummary, summaries } = useMonthlySummaries();
-    const { getTopCategoryForMonth } = useCategoryAnalytics();
+    const { getTopCategoryForMonth, loading: categoriesLoading } = useCategoryAnalytics();
     const [showRecap, setShowRecap] = useState(false);
     const [recapData, setRecapData] = useState<any>(null);
+    const [tourCompleted, setTourCompleted] = useState(() => !!localStorage.getItem(TOUR_STORAGE_KEY));
 
     useEffect(() => {
-        if (!user || summaries.length === 0) return;
+        const handleTourCompleted = () => setTourCompleted(true);
+        window.addEventListener(TOUR_COMPLETED_EVENT, handleTourCompleted);
+        return () => window.removeEventListener(TOUR_COMPLETED_EVENT, handleTourCompleted);
+    }, []);
+
+    useEffect(() => {
+        // Totals and categories load separately. Wait for both, otherwise the recap
+        // can open without its "Biggest Drain" and "Best Discipline" rows.
+        if (!user || summaries.length === 0 || categoriesLoading) return;
+
+        // On a new device the welcome tour starts by itself. If the recap opens on top of it,
+        // each one blocks taps on the other, so let the tour finish first.
+        if (!tourCompleted) return;
 
         const checkRecap = async () => {
             const now = new Date();
@@ -62,7 +76,7 @@ export const useMonthlyRecap = () => {
         };
 
         checkRecap();
-    }, [user, summaries]);
+    }, [user, summaries, categoriesLoading, tourCompleted]);
 
     const closeRecap = () => {
         if (!user) return;
